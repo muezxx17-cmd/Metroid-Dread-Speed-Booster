@@ -6,7 +6,7 @@
 # Metroid Dread's Super Booster | Mix and Jam
 
 <p align="center">
-<img width="900px" src="http://mixandjam.com/wp-content/uploads/2022/01/banner.png">
+<img width="900px" src="https://github.com/mixandjam/Metroid-Dread-Speed-Booster/blob/main/git-banner.png?raw=true">
 </p>
 
 This is the official respository for the episode <b>#30</b> of the [Mix and Jam Youtube Channel](https://www.youtube.com/c/MixAndJam)!
