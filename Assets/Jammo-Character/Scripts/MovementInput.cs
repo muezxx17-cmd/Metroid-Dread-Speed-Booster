@@ -446,6 +446,41 @@ public class MovementInput : MonoBehaviour
         }
     }
 
+
+    // Clear the original movement state when the campaign changes rooms or respawns.
+    public void ResetForCampaign(Vector3 point)
+    {
+        StopAllCoroutines();
+        if (controller == null) controller = GetComponent<CharacterController>();
+        if (anim == null) anim = GetComponent<Animator>();
+        movementSpeed = 6.8f;
+        gravity = -24f;
+        jumpHeight = 3.8f;
+        groundLayerMask = 1 << 7;
+        rotationSpeed = .18f;
+        canMove = true;
+        isGrounded = isSliding = chargeDash = isDashing = dashBreak = false;
+        desiredJump = desiredSlide = desiredDash = tryingJump = continuingBoost = wallJumped = speedBreak = false;
+        verticalVel = characterVelocity = breakSpeed = 0;
+        direction = storedDirection = 1;
+        moveInput = dashVector = Vector2.zero;
+        controller.enabled = false;
+        controller.height = 1.3f;
+        controller.center = Vector3.up * .72f;
+        transform.SetPositionAndRotation(point, Quaternion.LookRotation(Vector3.right));
+        controller.enabled = true;
+        Physics.SyncTransforms();
+        if (anim != null)
+        {
+            anim.Rebind();
+            anim.Update(0f);
+            anim.SetBool("Impact", false);
+            anim.SetBool("isSliding", false);
+            anim.SetBool("canMove", true);
+        }
+        if (breakParticle != null) breakParticle.Stop(true, ParticleSystemStopBehavior.StopEmittingAndClear);
+    }
+
     public float  GetDirection() 
     {
         return direction;

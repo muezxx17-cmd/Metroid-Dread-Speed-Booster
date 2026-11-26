@@ -100,7 +100,7 @@ public class SpeedBooster : MonoBehaviour
         }
         else
         {
-            StopCoroutine(speedCharge);
+            if (speedCharge != null) StopCoroutine(speedCharge);
 
             //effects
             MaterialChange(0, 1.25f, 0,0, sparkColor);
@@ -175,7 +175,7 @@ public class SpeedBooster : MonoBehaviour
         }
         else
         {
-            StopCoroutine(storedEnergyCoroutine);
+            if (storedEnergyCoroutine != null) StopCoroutine(storedEnergyCoroutine);
             if (fadeOut)
                 DOVirtual.Float(.125f, 0, .2f, FresnelChange);
 
@@ -279,6 +279,22 @@ public class SpeedBooster : MonoBehaviour
         ChargeSpeedBoost(false);
     }
 
+    // Cancel timed skill state during a room transition or checkpoint respawn.
+    public void ResetForCampaign()
+    {
+        StopRumble();
+        StopAllCoroutines();
+        speedCharge = rumbleCoroutine = storedEnergyCoroutine = null;
+        chargingSpeedBooster = activeSpeedBooster = storedEnergy = chargingShineSpark = activeShineSpark = false;
+        foreach (var effect in GetComponentsInChildren<ParticleSystem>(true))
+            effect.Stop(true, ParticleSystemStopBehavior.StopEmittingAndClear);
+        if (rendererMaterials != null) { MaterialChange(0f, 1.25f, 0, 0, sparkColor); BlinkMaterial(0f); }
+        if (distortion != null) SetDistortionEffect(0f);
+        if (soundBarrier != null) SetSoundBarrierEffect(0f);
+        if (shineSparkMesh != null) SetShineSparkEffect(0f);
+        if (trailImpulseSource != null) trailImpulseSource.m_ImpulseDefinition.m_AmplitudeGain = 0;
+    }
+
     // Touch input uses the original ability methods.
     public void MobileBoost() { OnSpeedBoost(); }
     public void MobileStore() { OnDown(); }
@@ -293,7 +309,7 @@ public class SpeedBooster : MonoBehaviour
         {
             if (storedEnergy)
             {
-                StopCoroutine(storedEnergyCoroutine);
+                if (storedEnergyCoroutine != null) StopCoroutine(storedEnergyCoroutine);
                 StoreEnergy(false, false, false);
             }
 
@@ -339,7 +355,7 @@ public class SpeedBooster : MonoBehaviour
 
         movement.canMove = false;
 
-        StopCoroutine(storedEnergyCoroutine);
+        if (storedEnergyCoroutine != null) StopCoroutine(storedEnergyCoroutine);
         StartCoroutine(DashCoroutine());
 
         //animation
@@ -403,7 +419,7 @@ public class SpeedBooster : MonoBehaviour
 
         if (rumbleCoroutine != null)
         {
-            StopCoroutine(RumbleSequence());
+            StopCoroutine(rumbleCoroutine);
             Gamepad.current.SetMotorSpeeds(0, 0);
         }
 
@@ -422,7 +438,7 @@ public class SpeedBooster : MonoBehaviour
         if (rumbleCoroutine != null)
         {
             StopCoroutine(rumbleCoroutine);
-            Gamepad.current.SetMotorSpeeds(0, 0);
+            if (Gamepad.current != null) Gamepad.current.SetMotorSpeeds(0, 0);
         }
     }
 

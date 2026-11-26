@@ -15,14 +15,15 @@ public sealed class MobileControls : MonoBehaviour
     public static bool BoostPressed { get; private set; }
     public static bool StorePressed { get; private set; }
     public static bool DashPressed { get; private set; }
+    public static bool FireHeld { get; private set; }
 
     private Rect safe;
     private Vector2 center;
     private float unit;
-    private readonly Vector2[] centers = new Vector2[5];
-    private readonly bool[] held = new bool[5];
-    private readonly bool[] current = new bool[5];
-    private readonly Image[] faces = new Image[5];
+    private readonly Vector2[] centers = new Vector2[6];
+    private readonly bool[] held = new bool[6];
+    private readonly bool[] current = new bool[6];
+    private readonly Image[] faces = new Image[6];
     private RectTransform root, pad, knob;
     private Sprite circle;
     private Texture2D circleTexture;
@@ -63,7 +64,7 @@ public sealed class MobileControls : MonoBehaviour
         circle = Sprite.Create(circleTexture, new Rect(0,0,64,64), new Vector2(.5f,.5f));
         pad = MakeCircle("Direction", new Color(.04f,.10f,.16f,.48f)).rectTransform;
         knob = MakeCircle("Stick", new Color(.62f,.89f,1f,.75f)).rectTransform;
-        string[] labels = { "JUMP", "SLIDE", "BOOST", "STORE", "DASH" };
+        string[] labels = { "JUMP", "SLIDE", "BOOST", "STORE", "DASH", "FIRE" };
         for (int i = 0; i < faces.Length; i++)
         {
             faces[i] = MakeCircle(labels[i], new Color(.04f,.10f,.16f,.68f));
@@ -108,6 +109,7 @@ public sealed class MobileControls : MonoBehaviour
         centers[2] = new Vector2(right-unit*.36f,bottom+unit*.31f);
         centers[3] = new Vector2(right-unit*.36f,bottom+unit*.12f);
         centers[4] = new Vector2(right-unit*.55f,bottom+unit*.20f);
+        centers[5] = new Vector2(right-unit*.16f,bottom+unit*.50f);
         Place(pad,center,unit*.32f); Place(knob,center,unit*.115f);
         for (int i=0;i<faces.Length;i++) Place(faces[i].rectTransform,centers[i],unit*.16f);
     }
@@ -139,6 +141,7 @@ public sealed class MobileControls : MonoBehaviour
         BoostPressed = current[2] && !held[2];
         StorePressed = current[3] && !held[3];
         DashPressed = current[4] && !held[4];
+        FireHeld = current[5];
         for (int i=0;i<held.Length;i++)
         {
             if (held[i] != current[i]) faces[i].color = current[i] ? new Color(.12f,.60f,.82f,.85f) : new Color(.04f,.10f,.16f,.68f);
@@ -150,7 +153,7 @@ public sealed class MobileControls : MonoBehaviour
     private void ResetInput()
     {
         Move = Vector2.zero;
-        JumpPressed = SlidePressed = BoostPressed = StorePressed = DashPressed = false;
+        JumpPressed = SlidePressed = BoostPressed = StorePressed = DashPressed = FireHeld = false;
         for(int i=0;i<held.Length;i++) { held[i]=false; current[i]=false; }
     }
     private void OnApplicationPause(bool pause) { if(pause) ResetInput(); }
