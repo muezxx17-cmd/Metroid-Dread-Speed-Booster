@@ -279,6 +279,11 @@ public class SpeedBooster : MonoBehaviour
         ChargeSpeedBoost(false);
     }
 
+    // Touch input uses the original ability methods.
+    public void MobileBoost() { OnSpeedBoost(); }
+    public void MobileStore() { OnDown(); }
+    public void MobileDash() { OnDash(); }
+
     //All Inputs
     #region Input
 

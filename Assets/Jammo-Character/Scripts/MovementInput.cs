@@ -70,6 +70,18 @@ public class MovementInput : MonoBehaviour
         desiredJump |= input.actions["Jump"].WasPressedThisFrame();
         desiredSlide |= input.actions["Slide"].WasPressedThisFrame();
 
+        // Read touchscreen controls through the same original movement logic.
+        if (MobileControls.Active)
+        {
+            if (MobileControls.Move.sqrMagnitude > 0f)
+                moveInput = MobileControls.Move;
+            desiredJump |= MobileControls.JumpPressed;
+            desiredSlide |= MobileControls.SlidePressed;
+            if (MobileControls.BoostPressed) speedBooster.MobileBoost();
+            if (MobileControls.StorePressed) speedBooster.MobileStore();
+            if (MobileControls.DashPressed) speedBooster.MobileDash();
+        }
+
         //Movement
         CheckGrounded();
         CheckDirection();
